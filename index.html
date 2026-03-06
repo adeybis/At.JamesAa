@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+<title>طلب قداس</title>
+
+<style>
+
+body{
+font-family:'Amiri',serif;
+background:#f8f3e8;
+direction:rtl;
+text-align:center;
+padding:20px;
+margin:0;
+}
+
+.container{
+background:white;
+max-width:560px;
+margin:auto;
+padding:30px;
+border-radius:18px;
+border:3px solid #d4af37;
+box-shadow:0 0 25px rgba(212,175,55,0.35);
+}
+
+.church{
+font-size:26px;
+font-weight:bold;
+color:#7a0019;
+margin-bottom:10px;
+}
+
+.title{
+font-size:22px;
+margin-bottom:20px;
+}
+
+label{
+font-size:18px;
+font-weight:bold;
+}
+
+input,textarea{
+width:100%;
+padding:12px;
+margin:10px 0;
+border-radius:8px;
+border:1px solid #ccc;
+font-size:18px;
+font-family:'Amiri',serif;
+box-sizing:border-box;
+}
+
+button{
+width:100%;
+padding:14px;
+font-size:20px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+margin-top:15px;
+font-family:'Amiri',serif;
+}
+
+.whatsapp{
+background:#1c6b3c;
+color:white;
+}
+
+.donate{
+margin-top:25px;
+padding:20px;
+font-size:22px;
+font-weight:bold;
+background:linear-gradient(45deg,#b8860b,#ffd700);
+color:#4a2c00;
+border-radius:14px;
+}
+
+.print{
+margin-top:15px;
+padding:16px;
+font-size:20px;
+background:#444;
+color:white;
+border-radius:10px;
+}
+
+.notice{
+margin-top:15px;
+font-size:16px;
+color:#555;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="church">
+✝️ كنيسة القديس يعقوب أخو الرب الإنطاكية الأرثوذكسية
+</div>
+
+<div class="title">
+نموذج طلب قداس
+</div>
+
+<form onsubmit="sendRequest(); return false;">
+
+<label>✝️ اسم مقدم الطلب</label>
+<input type="text" id="name" required>
+
+<label>📅 تاريخ القداس</label>
+<input type="date" id="date">
+
+<label>👨‍👩‍👧 الأحياء</label>
+<textarea id="living" rows="4" placeholder="كل اسم في سطر"></textarea>
+
+<label>☦️ الأموات</label>
+<textarea id="dead" rows="4" placeholder="كل اسم في سطر"></textarea>
+
+<label>🙏 المرضى</label>
+<textarea id="patients" rows="4" placeholder="كل اسم في سطر"></textarea>
+
+<label>⛪ ذكر على المذبح</label>
+<textarea id="altar" rows="4" placeholder="كل اسم في سطر"></textarea>
+
+<button class="whatsapp" type="submit">
+إرسال الطلب عبر واتساب
+</button>
+
+</form>
+
+<button class="donate" onclick="donateNow()">
+✝️ تبرع بحسنة قداس
+</button>
+
+<button class="print" onclick="window.open('print.html')">
+🖨 طباعة لائحة القداس
+</button>
+
+<div class="notice">
+بعد التبرع يمكن إرسال الطلب
+</div>
+
+</div>
+
+<script>
+
+var donated=false;
+
+function donateNow(){
+
+window.open("https://stjameschurch.breezechms.com/give/online","_blank");
+
+setTimeout(function(){
+
+var ok=confirm("هل أتممت التبرع بحسنة القداس؟");
+
+if(ok){
+
+donated=true;
+
+alert("شكراً لمساهمتكم في خدمة الكنيسة");
+
+}
+
+},2000);
+
+}
+
+function sendRequest(){
+
+if(!donated){
+
+alert("يرجى التبرع بحسنة القداس قبل إرسال الطلب");
+
+return;
+
+}
+
+var name=document.getElementById("name").value;
+var date=document.getElementById("date").value;
+var living=document.getElementById("living").value;
+var dead=document.getElementById("dead").value;
+var patients=document.getElementById("patients").value;
+var altar=document.getElementById("altar").value;
+
+/* حفظ البيانات للطباعة */
+
+localStorage.setItem("massData",JSON.stringify({
+living:living,
+dead:dead,
+patients:patients,
+altar:altar
+}));
+
+/* حفظ الطلب في Google Sheet */
+
+fetch("https://script.google.com/macros/s/AKfycbxaxMBaVa0pha5JF-Bm93iaTwbDrMd8tNebEX9YylTNh2m3qQBcQtfbGn5xGDPfAvcQSw/exec",{
+method:"POST",
+body:JSON.stringify({
+name:name,
+date:date,
+living:living,
+dead:dead,
+patients:patients,
+altar:altar
+})
+});
+
+var message=
+"✝️ طلب قداس \n\n"+
+"الاسم:\n"+name+"\n\n"+
+"التاريخ:\n"+date+"\n\n"+
+"الأحياء:\n"+living+"\n\n"+
+"الأموات:\n"+dead+"\n\n"+
+"المرضى:\n"+patients+"\n\n"+
+"ذكر على المذبح:\n"+altar;
+
+var url="https://wa.me/16813892443?text="+encodeURIComponent(message);
+
+window.open(url,"_blank");
+
+alert("✅ تم إرسال طلب القداس بنجاح");
+
+document.querySelector("form").reset();
+
+donated=false;
+
+}
+
+</script>
+
+</body>
+</html>
